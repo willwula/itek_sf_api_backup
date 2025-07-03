@@ -1,3 +1,5 @@
+# ABOUTME: EditorConfig file that standardizes code formatting across different editors and developers
+# ABOUTME: Defines consistent indentation, line endings, encoding, and whitespace handling for the project
 root = true
 
 [*]

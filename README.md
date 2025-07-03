@@ -130,7 +130,11 @@ php artisan queue:work      # 啟動佇列處理器
 php artisan route:list      # 查看所有路由
 
 # 測試相關
-php artisan test            # 執行測試
+php artisan test            # 執行完整測試套件 (150+ 測試)
+php artisan test tests/Unit/Services/  # 核心服務測試
+php artisan test tests/Unit/Models/    # 模型層測試
+php artisan test tests/Unit/Jobs/      # 非同步任務測試
+php artisan test --testdox             # 詳細測試報告
 ```
 
 ## 📊 監控指標
@@ -154,6 +158,27 @@ php artisan test            # 執行測試
 - **審計記錄**：完整的操作日誌
 - **CORS 配置**：安全的跨域設定
 
+## 🧪 測試套件
+
+我們已建立了完整的測試套件，確保系統穩定性與可靠性：
+
+### 測試覆蓋範圍
+- **150+ 測試方法**：涵蓋所有核心功能
+- **12 個測試檔案**：分類測試不同組件
+- **業務邏輯驗證**：溫度閾值、自動滅火、三層架構
+
+### 測試分類
+- **Services (50+ 測試)**：AlertService、DataProcessingService、AuthController
+- **Models (58+ 測試)**：User、Container、BatteryPack 模型與關聯
+- **Jobs (30+ 測試)**：ProcessSensorDataJob、TriggerFireSuppressionJob
+- **Factories (23 測試)**：完整測試資料生成支援
+
+### 品質保證
+- **Mock 策略**：外部服務模擬 (Relay、PLC)
+- **錯誤情境**：網路異常、資料庫失敗處理
+- **效能驗證**：非同步處理、併發安全性
+- **安全測試**：認證授權、輸入驗證、稽核日誌
+
 ## 📝 技術棧
 
 - **框架**：Laravel 12
@@ -162,6 +187,7 @@ php artisan test            # 執行測試
 - **快取**：Redis
 - **佇列**：Redis Queue
 - **即時通訊**：WebSocket Broadcasting
+- **測試**：PHPUnit、Mockery、Factory Pattern
 
 ## 🤝 相關服務
 
