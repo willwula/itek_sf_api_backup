@@ -26,8 +26,8 @@ class Alert extends Model
     ];
 
     protected $casts = [
-        'temperature' => 'decimal:2',
-        'threshold' => 'decimal:2',
+        'temperature' => 'float',
+        'threshold' => 'float',
         'triggered_at' => 'datetime',
         'acknowledged_at' => 'datetime',
         'resolved_at' => 'datetime'

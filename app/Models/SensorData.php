@@ -21,7 +21,7 @@ class SensorData extends Model
     ];
 
     protected $casts = [
-        'temperature' => 'decimal:2',
+        'temperature' => 'float',
         'measured_at' => 'datetime'
     ];
 

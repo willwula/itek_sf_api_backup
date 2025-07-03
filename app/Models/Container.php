@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Container extends Model
@@ -34,7 +35,7 @@ class Container extends Model
     /**
      * 獲取此容器下的所有電池包
      */
-    public function batteryPacks(): HasMany
+    public function batteryPacks(): HasManyThrough
     {
         return $this->hasManyThrough(BatteryPack::class, StorageUnit::class);
     }
