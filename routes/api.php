@@ -1,20 +1,12 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DataReportController;
 use App\Http\Controllers\AuthController;
-
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
+use App\Http\Controllers\ContainerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SensorDataController;
+use App\Http\Controllers\AlertController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,8 +16,7 @@ use App\Http\Controllers\AuthController;
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
-    
-    // 需要認證的路由
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
@@ -37,90 +28,11 @@ Route::prefix('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Protected API Routes (需要認證)
-|--------------------------------------------------------------------------
-*/
-Route::middleware('auth:sanctum')->group(function () {
-    // 用戶資訊
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
-    
-    // 儀表板相關 API
-    Route::prefix('dashboard')->group(function () {
-        Route::get('/overview', function () {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'total_containers' => 1,
-                    'total_storage_units' => 10,
-                    'total_battery_packs' => 220,
-                    'active_alerts' => 0,
-                    'system_status' => 'normal',
-                    'last_update' => now()->toISOString()
-                ]
-            ]);
-        });
-    });
-    
-    // 感測器數據相關 API (需要認證的查詢)
-    Route::prefix('sensor-data')->group(function () {
-        Route::get('/current', function () {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'container_id' => 'CONTAINER_001',
-                    'timestamp' => now()->toISOString(),
-                    'storage_units' => []
-                ]
-            ]);
-        });
-        
-        Route::get('/history', function (Request $request) {
-            return response()->json([
-                'success' => true,
-                'data' => [],
-                'pagination' => [
-                    'current_page' => 1,
-                    'total_pages' => 0,
-                    'total_records' => 0
-                ]
-            ]);
-        });
-    });
-    
-    // 告警相關 API
-    Route::prefix('alerts')->group(function () {
-        Route::get('/', function () {
-            return response()->json([
-                'success' => true,
-                'data' => []
-            ]);
-        });
-        
-        Route::post('/{id}/acknowledge', function ($id) {
-            return response()->json([
-                'success' => true,
-                'message' => '告警已確認'
-            ]);
-        });
-        
-        Route::post('/{id}/resolve', function ($id) {
-            return response()->json([
-                'success' => true,
-                'message' => '告警已解決'
-            ]);
-        });
-    });
-});
-
-/*
-|--------------------------------------------------------------------------
 | Public API Routes (無需認證)
 |--------------------------------------------------------------------------
 */
 
-// 數據接收路由 (來自 Relay)
+// Relay 數據接收
 Route::prefix('sensor-data')->group(function () {
     Route::post('/report', [DataReportController::class, 'reportSensorData']);
     Route::post('/heartbeat', [DataReportController::class, 'heartbeat']);
@@ -130,9 +42,40 @@ Route::prefix('sensor-data')->group(function () {
 // 健康檢查
 Route::get('/health', function () {
     return response()->json([
-        'status' => 'ok',
+        'status'    => 'ok',
         'timestamp' => now()->toISOString(),
-        'service' => 'Smart Fire Safety API',
-        'version' => '1.0.0'
+        'service'   => 'Smart Fire Safety API',
+        'version'   => '1.0.0',
     ]);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Protected API Routes (需要 Sanctum 認證)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:sanctum')->group(function () {
+
+    // 儀表板
+    Route::get('/dashboard/overview', [DashboardController::class, 'overview']);
+
+    // 容器層級資料
+    Route::get('/containers', [ContainerController::class, 'containers']);
+    Route::get('/storage-units', [ContainerController::class, 'storageUnits']);
+    Route::get('/battery-packs', [ContainerController::class, 'batteryPacks']);
+
+    // 感測器數據（查詢用）
+    Route::prefix('sensor-data')->group(function () {
+        Route::get('/current', [SensorDataController::class, 'current']);
+        Route::get('/history', [SensorDataController::class, 'history']);
+        Route::get('/stats', [SensorDataController::class, 'stats']);
+    });
+
+    // 告警管理
+    Route::prefix('alerts')->group(function () {
+        Route::get('/', [AlertController::class, 'index']);
+        Route::get('/stats', [AlertController::class, 'stats']);
+        Route::post('/{alert}/acknowledge', [AlertController::class, 'acknowledge']);
+        Route::post('/{alert}/resolve', [AlertController::class, 'resolve']);
+    });
 });
